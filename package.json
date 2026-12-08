@@ -18,8 +18,7 @@
     "fix:lint": "eslint --fix .",
     "fix:prettier": "prettier --write .",
     "env": "vc env pull .env.local",
-    "prepare": "husky install"
-
+    "prepare": "husky"
   },
   "dependencies": {
     "next": "16.5.0",

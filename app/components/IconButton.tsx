@@ -22,7 +22,7 @@ const VARIANT_CLASS_NAMES = {
 /** [A03] 01. ボタンサイズ（高さ 40px、最小幅 40px） */
 const SIZE_CLASS_NAMES = {
   default: "w-[90px]",
-  small: "px-1",
+  small: "px-0.5",
 };
 
 export const IconButton = ({

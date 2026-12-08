@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { EditButton } from "@/app/components/EditButton";
+import { PageTitle } from "@/app/components/PageTitle";
 import { Sidebar } from "@/app/components/Sidebar";
 
 type PageData = {
@@ -73,6 +74,14 @@ const Page = () => {
     }
   };
 
+  const handleUpdateTitle = (id: string, title: string) => {
+    setPages((prev) => {
+      return prev.map((page) => {
+        return page.id === id ? { ...page, title } : page;
+      });
+    });
+  };
+
   return (
     <div className="flex h-screen overflow-hidden bg-white">
       <Sidebar
@@ -87,12 +96,13 @@ const Page = () => {
         <main className="mx-10 mt-7.5 flex min-h-0 flex-1 flex-col gap-5 rounded-2xl bg-background p-7.5">
           {selectedPage ? (
             <>
-              <div className="flex items-center gap-5">
-                <h2 className="flex-1 text-title font-bold">
-                  {selectedPage.title}
-                </h2>
-                <EditButton />
-              </div>
+              <PageTitle
+                key={selectedPage.id}
+                title={selectedPage.title}
+                onSave={(title) => {
+                  handleUpdateTitle(selectedPage.id, title);
+                }}
+              />
 
               <div className="flex min-h-0 flex-1 items-start gap-5">
                 <article className="h-full flex-1 space-y-6 overflow-y-auto rounded-lg bg-white p-7.5 text-body">

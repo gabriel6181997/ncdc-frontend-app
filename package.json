@@ -3,10 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "run-p dev:*",
+    "dev:next": "next dev",
+    "dev:path": "pathpida --enableStatic --ignorePath .gitignore --output src/lib --watch",
+    "build": "pathpida --enableStatic --ignorePath .gitignore --output src/lib && next build",
     "start": "next start",
-    "lint": "eslint"
+    "serve": "run-s build start",
+    "lint": "eslint .",
+    "prettier": "prettier --check .",
+    "unit": "jest",
+    "e2e": "playwright test",
+    "test": "run-p -l -c --aggregate-output lint prettier unit",
+    "fix": "run-s -l -c fix:lint fix:prettier",
+    "fix:lint": "eslint --fix .",
+    "fix:prettier": "prettier --write .",
+    "env": "vc env pull .env.local",
+    "prepare": "husky"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -14,14 +26,38 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "^16.5.1",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-import-access": "^3.1.1",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-sort-destructure-keys": "^3.0.0",
+    "eslint-plugin-testing-library": "^7.16.3",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "lint-staged": "^17.7.0",
+    "npm-run-all2": "^9.1.0",
+    "pathpida": "^0.28.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^68.7.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "**/*.{json,md,mdx,css,html,yml,yaml,scss}": [
+      "prettier --write"
+    ]
   },
   "packageManager": "yarn@1.22.19"
 }

@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { EditButton } from "@/app/components/EditButton";
+import { Sidebar } from "@/app/components/Sidebar";
 
 const MENU_ITEMS = [
   "こころ",
@@ -22,62 +23,10 @@ const PARAGRAPHS = Array.from({ length: 6 }, (_, i) => {
   return { id: i, text: SAMPLE_PARAGRAPH };
 });
 
-const EditButton = () => {
-  return (
-    <button
-      type="button"
-      className="flex h-10 w-[90px] shrink-0 flex-col items-center justify-center rounded bg-button-primary text-[10px] font-bold leading-none text-white hover:opacity-80"
-    >
-      <Image src="/icon/edit.svg" alt="" width={24} height={24} />
-      Edit
-    </button>
-  );
-};
-
-const Sidebar = () => {
-  return (
-    <aside className="flex w-70 shrink-0 flex-col border-r border-black-30/40 bg-white">
-      <div className="px-10 pt-7.5 pb-5">
-        <h1 className="flex h-8 items-center gap-1 text-2xl font-bold">
-          <Image src="/icon/logo.svg" alt="" width={32} height={32} priority />
-          ServiceName
-        </h1>
-      </div>
-
-      <nav className="flex-1 overflow-y-auto pl-10">
-        <ul>
-          {MENU_ITEMS.map((title) => {
-            const isSelected = title === SELECTED_TITLE;
-            return (
-              <li key={title}>
-                <button
-                  type="button"
-                  aria-current={isSelected ? "page" : undefined}
-                  className={`flex h-11 w-full items-center rounded-l px-2.5 text-left ${
-                    isSelected
-                      ? "bg-background font-bold text-brand"
-                      : "hover:bg-background"
-                  }`}
-                >
-                  {title}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      <div className="flex h-16 shrink-0 items-center justify-end bg-background px-2.5">
-        <EditButton />
-      </div>
-    </aside>
-  );
-};
-
 const Page = () => {
   return (
     <div className="flex h-screen overflow-hidden bg-white">
-      <Sidebar />
+      <Sidebar menuItems={MENU_ITEMS} selectedTitle={SELECTED_TITLE} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="mx-10 mt-7.5 flex min-h-0 flex-1 flex-col gap-5 rounded-2xl bg-background p-7.5">

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { EditButton } from "@/app/components/EditButton";
+import { Icon } from "@/app/components/Icon";
 import { IconButton } from "@/app/components/IconButton";
 
 type MenuItem = {
@@ -75,14 +76,9 @@ export const Sidebar = ({
                     onClick={() => {
                       onDelete(item.id);
                     }}
-                    className="mr-2.5 shrink-0 rounded hover:opacity-70"
+                    className="mr-2.5 shrink-0 rounded text-icon-button enabled:hover:bg-icon-button-hover enabled:active:bg-icon-button-pressed disabled:cursor-not-allowed disabled:opacity-25"
                   >
-                    <Image
-                      src="/icon/delete.svg"
-                      alt=""
-                      width={24}
-                      height={24}
-                    />
+                    <Icon src="/icon/delete.svg" />
                   </button>
                 )}
               </li>

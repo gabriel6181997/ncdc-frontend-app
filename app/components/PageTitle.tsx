@@ -5,6 +5,9 @@ import { useState } from "react";
 
 import { EditButton } from "@/app/components/EditButton";
 import { IconButton } from "@/app/components/IconButton";
+import { validateTitle } from "@/app/lib/validation";
+
+const ERROR_ID = "page-title-error";
 
 type PageTitleProps = {
   onSave: (title: string) => void;
@@ -19,8 +22,8 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(title);
 
-  const trimmedDraft = draft.trim();
-  const isSaveDisabled = trimmedDraft === "";
+  const errorMessage = validateTitle(draft);
+  const isSaveDisabled = errorMessage !== null;
 
   const handleStartEdit = () => {
     setDraft(title);
@@ -36,7 +39,7 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
     if (isSaveDisabled) {
       return;
     }
-    onSave(trimmedDraft);
+    onSave(draft.trim());
     setIsEditing(false);
   };
 
@@ -65,18 +68,34 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
     <div className="flex items-center gap-5">
       {isEditing ? (
         <>
-          <input
-            type="text"
-            aria-label="タイトル"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-            }}
-            onFocus={handleFocus}
-            onKeyDown={handleKeyDown}
-            autoFocus
-            className={`${boxClassName} border-brand bg-white outline-none`}
-          />
+          {/* エラー文はレイアウトを押し下げないよう、入力欄の下に重ねて表示する */}
+          <div className="relative flex min-w-0 flex-1">
+            <input
+              type="text"
+              aria-label="タイトル"
+              aria-invalid={isSaveDisabled}
+              aria-describedby={isSaveDisabled ? ERROR_ID : undefined}
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+              }}
+              onFocus={handleFocus}
+              onKeyDown={handleKeyDown}
+              autoFocus
+              className={`${boxClassName} bg-white outline-none ${
+                isSaveDisabled ? "border-error" : "border-brand"
+              }`}
+            />
+            {errorMessage && (
+              <p
+                id={ERROR_ID}
+                role="alert"
+                className="absolute top-full left-0 mt-0.5 px-7.5 text-caption text-error"
+              >
+                {errorMessage}
+              </p>
+            )}
+          </div>
           <div className="flex shrink-0 gap-2.5">
             <IconButton
               icon="/icon/cancel.svg"

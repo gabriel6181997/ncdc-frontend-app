@@ -45,6 +45,9 @@
   --color-icon-button-hover: #e6e6e6;
   --color-icon-button-pressed: #cccccc;
 
+  /* エラー（カラースキーム [A01] に未定義のため仮の色） */
+  --color-error: #e53935;
+
   /* 04. 背景色 */
   --color-background: var(--color-bg-light-blue-1);
   --color-background-dark: var(--color-bg-light-blue-2);

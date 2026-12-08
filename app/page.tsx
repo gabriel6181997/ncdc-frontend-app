@@ -88,14 +88,14 @@ const Page = () => {
           {selectedPage ? (
             <>
               <div className="flex items-center gap-5">
-                <h2 className="flex-1 text-2xl font-bold">
+                <h2 className="flex-1 text-title font-bold">
                   {selectedPage.title}
                 </h2>
                 <EditButton />
               </div>
 
               <div className="flex min-h-0 flex-1 items-start gap-5">
-                <article className="h-full flex-1 space-y-6 overflow-y-auto rounded-lg bg-white p-7.5 leading-6">
+                <article className="h-full flex-1 space-y-6 overflow-y-auto rounded-lg bg-white p-7.5 text-body">
                   {selectedPage.paragraphs.map((paragraph, i) => {
                     return <p key={i}>{paragraph}</p>;
                   })}
@@ -111,8 +111,8 @@ const Page = () => {
           )}
         </main>
 
-        <footer className="flex h-16 shrink-0 items-center justify-between px-10 text-xs">
-          <small className="text-xs">Copyright © 2021 Sample</small>
+        <footer className="flex h-16 shrink-0 items-center justify-between px-10 text-caption">
+          <small className="text-caption">Copyright © 2021 Sample</small>
           <span>運営会社</span>
         </footer>
       </div>

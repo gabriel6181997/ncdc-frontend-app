@@ -22,7 +22,7 @@ export const IconButton = ({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-10 w-[90px] shrink-0 flex-col items-center justify-center rounded text-[10px] font-bold leading-none hover:opacity-80 ${VARIANT_CLASS_NAMES[variant]}`}
+      className={`flex h-10 w-[90px] shrink-0 flex-col items-center justify-center rounded text-minimum font-bold leading-none hover:opacity-80 ${VARIANT_CLASS_NAMES[variant]}`}
     >
       <Image src={icon} alt="" width={24} height={24} />
       {label}

@@ -39,7 +39,7 @@ export const Sidebar = ({
   return (
     <aside className="flex w-70 shrink-0 flex-col border-r border-black-30/40 bg-white">
       <div className="px-10 pt-7.5 pb-5">
-        <h1 className="flex h-8 items-center gap-1 text-2xl font-bold">
+        <h1 className="flex h-8 items-center gap-1 text-title font-bold">
           <Image src="/icon/logo.svg" alt="" width={32} height={32} priority />
           ServiceName
         </h1>

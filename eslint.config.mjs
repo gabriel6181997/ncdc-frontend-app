@@ -1,17 +1,162 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier/flat";
+import importAccess from "eslint-plugin-import-access/flat-config";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
+import sortDestructureKeys from "eslint-plugin-sort-destructure-keys";
+import testingLibrary from "eslint-plugin-testing-library";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+
+  // 全ファイル共通のルール
+  {
+    plugins: {
+      "simple-import-sort": simpleImportSort,
+      "sort-destructure-keys": sortDestructureKeys,
+    },
+    rules: {
+      curly: "error",
+      "no-console": ["error", { allow: ["warn", "info", "error"] }],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "TSEnumDeclaration", message: "Don't declare enums" },
+      ],
+      "prefer-arrow-callback": "error",
+      "prefer-const": "error",
+      "func-style": ["error", "expression"],
+      "arrow-body-style": ["error", "always"],
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "react", importNames: ["default"] }] },
+      ],
+      // react
+      "react/display-name": "error",
+      "react/jsx-handler-names": [
+        "error",
+        {
+          eventHandlerPrefix: "handle",
+          eventHandlerPropPrefix: "on",
+          checkLocalVariables: false,
+          checkInlineFunction: true,
+        },
+      ],
+      "react/destructuring-assignment": ["error", "always"],
+      // sort
+      "import/newline-after-import": "error",
+      "import/no-default-export": "error",
+      "simple-import-sort/imports": "error",
+      "simple-import-sort/exports": "error",
+      "sort-destructure-keys/sort-destructure-keys": "error",
+      // jsx-a11y
+      "jsx-a11y/no-autofocus": "off",
+      "jsx-a11y/anchor-is-valid": [
+        "error",
+        {
+          components: ["Link"],
+          specialLink: ["hrefLeft", "hrefRight"],
+          aspects: ["invalidHref", "preferButton"],
+        },
+      ],
+    },
+  },
+
+  // TypeScript ファイル用のルール（型情報が必要なルールを含む）
+  {
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    plugins: {
+      "import-access": importAccess,
+    },
+    rules: {
+      "import-access/jsdoc": "error",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/explicit-module-boundary-types": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "warn",
+        { prefer: "type-imports" },
+      ],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { varsIgnorePattern: "^_", argsIgnorePattern: "^_" },
+      ],
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: ["typeAlias", "typeParameter"], format: ["PascalCase"] },
+        { selector: ["property", "method"], format: ["camelCase"] },
+        {
+          selector: "variable",
+          types: ["boolean"],
+          format: ["PascalCase"],
+          prefix: ["no", "is", "has", "should"],
+          filter: { regex: "^_", match: false },
+        },
+      ],
+    },
+  },
+
+  // default export が必要なファイル
+  {
+    files: [
+      "app/**/{page,layout,loading,error,not-found,template,default,global-error}.tsx",
+      "app/**/route.ts",
+      "pages/**/*.tsx",
+      "pages/api/**/*.ts",
+      "next.config.{ts,mjs}",
+      "eslint.config.mjs",
+      "playwright.config.ts",
+    ],
+    rules: { "import/no-default-export": "off" },
+  },
+
+  // Next.js 固有ファイル・型定義の命名規則
+  {
+    files: [
+      "app/**/*.{ts,tsx}",
+      "pages/**/*.tsx",
+      "pages/api/**/*.ts",
+      "next.config.ts",
+      "src/type/**/*.d.ts",
+    ],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: ["typeAlias", "typeParameter"], format: ["PascalCase"] },
+        { selector: ["classProperty", "method"], format: ["camelCase"] },
+        {
+          selector: "variable",
+          types: ["boolean"],
+          format: ["PascalCase"],
+          prefix: ["is", "has", "should"],
+        },
+      ],
+    },
+  },
+
+  // テストファイル
+  {
+    files: ["**/__tests__/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)"],
+    ...testingLibrary.configs["flat/react"],
+  },
+
+  // Prettier と競合するルールを無効化（最後に置く）
+  prettier,
+
+  // 旧 .eslintignore の内容
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "**/$path.ts",
   ]),
 ]);
 

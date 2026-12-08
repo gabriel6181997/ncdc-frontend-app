@@ -1,13 +1,41 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 import { EditButton } from "@/app/components/EditButton";
+import { IconButton } from "@/app/components/IconButton";
 
-type SidebarProps = {
-  menuItems: string[];
-  selectedTitle: string;
+type MenuItem = {
+  id: string;
+  title: string;
 };
 
-export const Sidebar = ({ menuItems, selectedTitle }: SidebarProps) => {
+type SidebarProps = {
+  menuItems: MenuItem[];
+  onAdd: () => void;
+  onDelete: (id: string) => void;
+  onSelect: (id: string) => void;
+  selectedId: string | null;
+};
+
+export const Sidebar = ({
+  menuItems,
+  onAdd,
+  onDelete,
+  onSelect,
+  selectedId,
+}: SidebarProps) => {
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleStartEdit = () => {
+    setIsEditing(true);
+  };
+
+  const handleFinishEdit = () => {
+    setIsEditing(false);
+  };
+
   return (
     <aside className="flex w-70 shrink-0 flex-col border-r border-black-30/40 bg-white">
       <div className="px-10 pt-7.5 pb-5">
@@ -19,30 +47,69 @@ export const Sidebar = ({ menuItems, selectedTitle }: SidebarProps) => {
 
       <nav className="flex-1 overflow-y-auto pl-10">
         <ul>
-          {menuItems.map((title) => {
-            const isSelected = title === selectedTitle;
+          {menuItems.map((item) => {
+            const isSelected = item.id === selectedId;
             return (
-              <li key={title}>
+              <li
+                key={item.id}
+                className={`flex h-11 items-center rounded-l ${
+                  isSelected
+                    ? "bg-background font-bold text-brand"
+                    : "hover:bg-background"
+                }`}
+              >
                 <button
                   type="button"
                   aria-current={isSelected ? "page" : undefined}
-                  className={`flex h-11 w-full items-center rounded-l px-2.5 text-left ${
-                    isSelected
-                      ? "bg-background font-bold text-brand"
-                      : "hover:bg-background"
-                  }`}
+                  onClick={() => {
+                    onSelect(item.id);
+                  }}
+                  className="flex h-full min-w-0 flex-1 items-center px-2.5 text-left"
                 >
-                  {title}
+                  <span className="truncate">{item.title}</span>
                 </button>
+                {isEditing && (
+                  <button
+                    type="button"
+                    aria-label={`「${item.title}」を削除`}
+                    onClick={() => {
+                      onDelete(item.id);
+                    }}
+                    className="mr-2.5 shrink-0 rounded hover:opacity-70"
+                  >
+                    <Image
+                      src="/icon/delete.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                    />
+                  </button>
+                )}
               </li>
             );
           })}
         </ul>
       </nav>
 
-      <div className="flex h-16 shrink-0 items-center justify-end bg-background px-2.5">
-        <EditButton />
-      </div>
+      {isEditing ? (
+        <div className="flex h-16 shrink-0 items-center justify-between bg-background pr-2.5 pl-10">
+          <IconButton
+            icon="/icon/+.svg"
+            label="New page"
+            onClick={onAdd}
+            variant="secondary"
+          />
+          <IconButton
+            icon="/icon/done.svg"
+            label="Done"
+            onClick={handleFinishEdit}
+          />
+        </div>
+      ) : (
+        <div className="flex h-16 shrink-0 items-center justify-end bg-background px-2.5">
+          <EditButton onClick={handleStartEdit} />
+        </div>
+      )}
     </aside>
   );
 };

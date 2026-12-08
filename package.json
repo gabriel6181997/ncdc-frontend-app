@@ -26,6 +26,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -39,13 +40,17 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-sort-destructure-keys": "^3.0.0",
     "eslint-plugin-testing-library": "^7.16.3",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
     "lint-staged": "^17.7.0",
+    "npm-run-all2": "^9.1.0",
+    "pathpida": "^0.28.0",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^68.7.0"
   },
-    "lint-staged": {
+  "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix .",
       "prettier --write ."

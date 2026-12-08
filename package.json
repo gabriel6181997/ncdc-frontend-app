@@ -52,11 +52,11 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "eslint --fix .",
-      "prettier --write ."
+      "eslint --fix",
+      "prettier --write"
     ],
     "**/*.{json,md,mdx,css,html,yml,yaml,scss}": [
-      "prettier --write ."
+      "prettier --write"
     ]
   },
   "packageManager": "yarn@1.22.19"

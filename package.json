@@ -3,10 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "run-p dev:*",
-    "dev:next": "next dev -p 3001",
-    "dev:path": "pathpida --enableStatic --ignorePath .gitignore --output app/lib --watch",
-    "build": "pathpida --enableStatic --ignorePath .gitignore --output app/lib && next build",
+    "dev": "next dev -p 3001",
+    "build": "next build",
     "start": "next start -p 3001",
     "serve": "run-s build start",
     "lint": "eslint .",
@@ -18,7 +16,6 @@
     "fix": "run-s -l -c fix:lint fix:prettier",
     "fix:lint": "eslint --fix .",
     "fix:prettier": "prettier --write .",
-    "env": "vc env pull .env.local",
     "prepare": "husky"
   },
   "dependencies": {
@@ -54,12 +51,10 @@
     "lint-staged": "^17.7.0",
     "msw": "^3.0.10",
     "npm-run-all2": "^9.1.0",
-    "pathpida": "^0.28.0",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
     "ts-node": "^10.9.2",
-    "typescript": "^5",
-    "vercel": "^68.7.0"
+    "typescript": "^5"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

@@ -13,7 +13,11 @@ const ERROR_ID = "page-title-error";
 
 // 表示時と編集時で文字の位置がずれないよう、同じ高さ・余白・枠線幅にそろえる
 const BOX_CLASS_NAME =
-  "h-10 min-w-0 flex-1 rounded border px-7.5 text-title font-bold";
+  "h-10 min-w-0 flex-1 rounded border px-7.5 text-title font-bold max-lg:w-full max-lg:px-5";
+
+// 1024px 未満では Edit / Cancel / Save ボタンを入力欄の下（右寄せ）に移す
+const ROW_CLASS_NAME =
+  "flex items-center gap-5 max-lg:flex-col max-lg:items-end max-lg:gap-2.5";
 
 const trim = (value: string) => {
   return value.trim();
@@ -54,7 +58,7 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
 
   if (!isEditing) {
     return (
-      <div className="flex items-center gap-5">
+      <div className={ROW_CLASS_NAME}>
         <h2
           className={`${BOX_CLASS_NAME} truncate border-transparent leading-[38px]`}
         >
@@ -66,9 +70,9 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
   }
 
   return (
-    <div className="flex items-center gap-5">
-      {/* エラー文はレイアウトを押し下げないよう、入力欄の下に重ねて表示する */}
-      <div className="relative flex min-w-0 flex-1">
+    <div className={ROW_CLASS_NAME}>
+      {/* エラー文は PC ではレイアウトを押し下げないよう入力欄の下に重ね、1024px 未満では入力欄の下に流し込む */}
+      <div className="relative flex min-w-0 flex-1 max-lg:w-full max-lg:flex-col">
         <TextInput
           aria-label="タイトル"
           aria-describedby={isInvalid ? ERROR_ID : undefined}
@@ -84,7 +88,7 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
           <ErrorMessage
             id={ERROR_ID}
             message={errorMessage}
-            className="absolute top-full left-0 mt-0.5 px-7.5"
+            className="mt-0.5 px-7.5 lg:absolute lg:top-full lg:left-0 max-lg:px-5"
           />
         )}
       </div>

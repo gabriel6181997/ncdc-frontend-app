@@ -69,6 +69,28 @@ yarn e2e                          # E2E テスト（バックエンドの起動�
 
 # 4. 技術的に工夫したこと
 
+## ディレクトリ構成
+
+```text
+app/
+├── page.tsx        # 画面全体（State をまとめて持つ）
+├── components/     # atoms・molecules・organisms・templates
+├── hooks/          # カスタムフック（API との連携・編集・開閉など）
+├── lib/            # API を呼ぶ関数・データの変換・入力チェック
+└── data/           # 型と定数
+tests/              # unit・hooks・components・integration・e2e
+```
+
+## 画面の構成と State の置き場所
+
+```text
+page.tsx            # pages（SWR のキャッシュ）・selectedId・isSidebarOpen
+└── MainLayout      # MobileHeader・Footer
+    ├── Sidebar     # isEditing・deleteTarget（MenuItem・ConfirmDialog）
+    ├── PageTitle   # 編集中のタイトル（useEditableField）
+    └── PageContent # 編集中の本文（useEditableField）・スクロール位置（usePreservedScroll）
+```
+
 ## Atomic Design
 
 - 部品を atoms・molecules・organisms・templates に分け、どこに何があるかを分かりやすくした

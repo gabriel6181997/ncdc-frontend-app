@@ -1,36 +1,174 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 1. 立ち上げ方
 
-## Getting Started
+## 必要な環境
 
-First, run the development server:
+- Node.js 26 以上・npm 11 以上（バックエンドの指定）
+- Yarn 1.22
+- ポート 3000（バックエンド）と 3001（フロントエンド）が空いていること
+
+## バックエンド
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/ncdcdev/recruit-frontend.git
+cd recruit-frontend
+npm install
+npm run migration:run
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
+## フロントエンド
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+バックエンドを起動してから、別のターミナルで実行します。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+git clone https://github.com/gabriel6181997/ncdc-frontend-app.git
+cd ncdc-frontend-app
+yarn install
+yarn dev
+```
 
-## Learn More
+http://localhost:3001 を開きます。
 
-To learn more about Next.js, take a look at the following resources:
+## テスト
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+yarn unit                         # ユニット・フック・コンポーネント・結合テスト（Jest）
+yarn playwright install chromium  # E2E テストの初回のみ
+yarn e2e                          # E2E テスト（バックエンドの起動が必要）
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+<br>
 
-## Deploy on Vercel
+# 2. 追加仕様
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **削除の確認ダイアログ**：ゴミ箱ボタンを押すと確認を出し、誤って削除しないようにした
+- **読み込み中・失敗時の表示**：読み込み中はスピナーを出し、取得・追加・保存・削除に失敗したときはエラーを出す
+- **二重操作の防止**：読み込み中や保存中は、Edit・Save・New page・ゴミ箱ボタンを押せないようにした
+- **入力中の文字数チェック**：入力しながらエラーを出し、今の文字数も表示する
+- **キーボード操作**：タイトルは Enter、本文は Cmd / Ctrl + Enter で保存し、Esc で取り消す（日本語の変換中は無視する）
+- **スクロール位置の保持**：本文の表示と編集を切り替えても、同じ位置が見えたままにした
+- **レスポンシブ対応**：1024px 未満では、サイドバーをハンバーガーメニューにした
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+<br>
+
+# 3. 使用技術と選定理由
+
+- **Next.js**：フォント（Noto Sans JP）・画像・最初の表示の最適化を自分で組まずに使え、今後ページごとの URL やサーバー側での描画に広げやすいため
+- **TypeScript**：API のデータやコンポーネントの props に型を付け、間違いを実行前に見つけるため
+- **Tailwind CSS**：スタイルを部品の中に書け、状態や画面幅による切り替えもその場で書けるため
+- **Prettier**：コードの整形を自動でそろえ、書き方の違いを気にせず開発・レビューできるようにするため
+- **ESLint**：コンポーネントの読み込みの向き（Atomic Design）や命名などのルールを、機械的に守れるようにするため
+- **SWR**：API のデータ取得・キャッシュ・再取得を任せられ、追加・更新・削除のあとの一覧の更新も簡単に書けるため
+- **Jest**：Next.js が公式の設定（`next/jest`）を用意しており、Testing Library・MSW と組み合わせて、関数から画面全体まで確かめられるため
+- **MSW**：通信をネットワークの層で置き換えられ、`fetch` や SWR のコードを変えずに、バックエンドなしで画面全体の流れをテストできるため
+- **Playwright**：本物のブラウザで PC とスマホの両方の表示を確かめられ、Next.js のドキュメントでも勧められているため
+- **Vercel**：Next.js の開発元のサービスで、設定なしでデプロイでき、プッシュするたびに自動で公開されるため
+
+<br>
+
+# 4. 技術的に工夫したこと
+
+## ディレクトリ構成
+
+```text
+app/
+├── page.tsx        # 画面全体（State をまとめて持つ）
+├── components/     # atoms・molecules・organisms・templates
+├── hooks/          # カスタムフック（API との連携・編集・開閉など）
+├── lib/            # API を呼ぶ関数・データの変換・入力チェック
+└── data/           # 型と定数
+tests/              # unit・hooks・components・integration・e2e
+```
+
+## 画面の構成と State の置き場所
+
+```text
+page.tsx            # pages（SWR のキャッシュ）・selectedId・isSidebarOpen
+└── MainLayout      # MobileHeader・Footer
+    ├── Sidebar     # isEditing・deleteTarget（MenuItem・ConfirmDialog）
+    ├── PageTitle   # 編集中のタイトル（useEditableField）
+    └── PageContent # 編集中の本文（useEditableField）・スクロール位置（usePreservedScroll）
+```
+
+## Atomic Design
+
+- 部品を atoms・molecules・organisms・templates に分け、どこに何があるかを分かりやすくした
+- 下の階層から上の階層を読み込めないように ESLint で制限し、部品どうしの依存が入り組まないようにした
+
+## カスタムフック
+
+- 編集の開始・保存・取り消し（`useEditableField`）、メニューの開閉（`useDisclosure`）、スクロール位置の保持（`usePreservedScroll`）、ページの操作（`usePages`）などのロジックをフックに切り出した
+- コンポーネントは表示に集中でき、1つのファイルが大きくなりすぎず、読みやすくなる
+- ロジックを画面と切り離してテストできる
+
+## SWR を使った API との連携
+
+- API を呼ぶ関数とデータの変換（`null` を空文字にするなど）は `app/lib/content.ts` にまとめ、コンポーネントが API のデータの形を知らなくて済むようにした
+- 一覧（`/content`）とページ単体（`/content/:id`）のキャッシュのキーを分け、追加・更新・削除のあとは両方をそろえて更新している
+- 保存に失敗したときは入力内容を残し、もう一度保存できるようにした
+
+## State の設計
+
+- **API のデータ**：SWR のキャッシュに持ち、`useState` に写さない。同じデータを2か所で持たないので、ずれが起きない
+- **複数の部品で使う State**：選択中のページ（`selectedId`）はサイドバーと本文、メニューの開閉（`isSidebarOpen`）はレイアウトとサイドバーで使うため、共通の親の `page.tsx` に引き上げた
+- **1つの部品の中だけで使う State**：編集中の文字やサイドバーの編集モードなどは、それを使う部品の中に置いた
+- **Redux Toolkit などを使わない理由**：API のデータは SWR が持ち、残りの State は少なく、props も1〜2階層で渡せるため。ライブラリを入れても書く量が増えるだけになる
+
+## テストコード
+
+5種類のテストを書き、狭い範囲から画面全体まで段階的に確かめている。
+
+- **ユニットテスト**：文字数チェックやデータの変換を、たくさんの入力パターンで素早く確かめられる
+- **フックのテスト**：保存・取り消し・キー操作などのロジックを、画面なしで確かめられる
+- **コンポーネントテスト**：ボタンの無効化やエラー表示など、部品ごとの見た目と操作を確かめられる
+- **結合テスト**：API を MSW で置き換え、バックエンドなしで画面全体の流れと送ったリクエストを確かめられる
+- **E2E テスト**：本物のバックエンドとブラウザで、PC とスマホの両方の動きを確かめられる
+
+テストがあることで、リファクタリングや機能の追加をしても、今の動きが壊れていないことをすぐに確かめられる。
+
+<br>
+
+# 5. 改善点
+
+バックエンドは変えずに、フロントエンドだけでできる改善をまとめた。
+
+## ページが増えたときのパフォーマンス
+
+- **サイドバーの仮想化**：見えている項目だけを描画し、ページが増えても表示やスクロールが重くならないようにする（TanStack Virtual など）
+- **楽観的更新**：API の結果を待たずに先に画面を変え、失敗したら元に戻す（SWR の `optimisticData`）。通信が遅くても操作が速く感じられる
+- **サーバー側での描画**：ページごとの URL で最初の表示をサーバーで作り、ブラウザに送る JavaScript を減らす
+
+## 新しい機能
+
+- **ページごとの URL**（`/pages/[id]`）：ページを直接開いたり共有したりでき、ブラウザの戻る・進むも使える
+- **検索**：一覧 API はタイトルと本文を返しているので、API を変えずにブラウザ側でキーワードで絞り込める
+- **同時編集の検知**：保存の前にページを取り直して `updatedAt` を比べ、ほかの人が変えていたら上書きせずに知らせる
+
+## 開発の進め方
+
+- **CI でテストを自動で動かす**：PR ごとに lint・Jest・Playwright を動かし、マージの前に問題に気づけるようにする
+- **エラーの監視**：本番で起きたエラーを Sentry などに送り、利用者が出会った失敗を把握できるようにする
+
+<br>
+
+# 6. 生成 AI の活用
+
+開発には Claude Code を使った。自分で決めることと AI に任せることを、次のように分けた。
+
+## 自分で決めたこと
+
+- **設計の方針**：Atomic Design の導入、カスタムフックの切り出し、State の置き場所（理由は「4. 技術的に工夫したこと」）
+- **使用技術の選定**：理由は「3. 使用技術と選定理由」
+- **作る機能と仕様**：追加仕様の内容、テストの種類と範囲
+
+## AI に任せたこと
+
+- 決めた方針に沿った実装（API との連携、読み込み中・エラーの表示、確認ダイアログなど）
+- テストの環境の設定とテストコードの作成
+- エラーの原因調査
+
+## AI が書いたものの確かめ方
+
+- 生成されたコードはそのまま使わず、必ず読んでから取り入れた
+- 方針に合っているか、読みやすく直しやすいかを確かめ、合わないところは書き直させた

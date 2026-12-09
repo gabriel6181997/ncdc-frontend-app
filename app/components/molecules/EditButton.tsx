@@ -1,4 +1,4 @@
-import { IconButton } from "@/app/components/IconButton";
+import { IconButton } from "@/app/components/atoms/IconButton";
 
 type EditButtonProps = {
   onClick?: () => void;

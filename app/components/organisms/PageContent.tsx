@@ -3,8 +3,10 @@
 import type { KeyboardEvent, UIEvent } from "react";
 import { useCallback, useRef, useState } from "react";
 
-import { EditButton } from "@/app/components/EditButton";
-import { IconButton } from "@/app/components/IconButton";
+import { ErrorMessage } from "@/app/components/atoms/ErrorMessage";
+import { TextArea } from "@/app/components/atoms/TextArea";
+import { CancelSaveButtons } from "@/app/components/molecules/CancelSaveButtons";
+import { EditButton } from "@/app/components/molecules/EditButton";
 import { validateContent } from "@/app/lib/validation";
 
 const ERROR_ID = "page-content-error";
@@ -88,10 +90,10 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
         <>
           {/* エラー文はレイアウトを押し下げないよう、入力欄の下（カードの余白部分）に重ねて表示する */}
           <div className="relative flex h-full min-w-0 flex-1">
-            <textarea
+            <TextArea
               ref={handleTextareaMount}
               aria-label="本文"
-              aria-invalid={isSaveDisabled}
+              isInvalid={isSaveDisabled}
               aria-describedby={isSaveDisabled ? ERROR_ID : undefined}
               value={draft}
               onChange={(e) => {
@@ -100,36 +102,21 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
               onKeyDown={handleKeyDown}
               onScroll={handleScroll}
               placeholder="本文を入力してください"
-              className={`${boxClassName} resize-none outline-none placeholder:text-button-normal ${
-                isSaveDisabled ? "border-error" : "border-brand"
-              }`}
+              className={boxClassName}
             />
             {errorMessage && (
-              <p
+              <ErrorMessage
                 id={ERROR_ID}
-                role="alert"
-                className="absolute top-full left-0 mt-0.5 px-7.5 text-caption text-error"
-              >
-                {errorMessage}
-              </p>
+                message={errorMessage}
+                className="absolute top-full left-0 mt-0.5 px-7.5"
+              />
             )}
           </div>
-          <div className="flex shrink-0 gap-2.5">
-            <IconButton
-              icon="/icon/cancel.svg"
-              label="Cancel"
-              onClick={handleCancel}
-              size="small"
-              variant="normal"
-            />
-            <IconButton
-              disabled={isSaveDisabled}
-              icon="/icon/save.svg"
-              label="Save"
-              onClick={handleSave}
-              size="small"
-            />
-          </div>
+          <CancelSaveButtons
+            isSaveDisabled={isSaveDisabled}
+            onCancel={handleCancel}
+            onSave={handleSave}
+          />
         </>
       ) : (
         <>

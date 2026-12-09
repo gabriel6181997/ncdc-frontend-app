@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 
-import { PageContent } from "@/app/components/PageContent";
-import { PageTitle } from "@/app/components/PageTitle";
-import { Sidebar } from "@/app/components/Sidebar";
+import { PageContent } from "@/app/components/organisms/PageContent";
+import { PageTitle } from "@/app/components/organisms/PageTitle";
+import { Sidebar } from "@/app/components/organisms/Sidebar";
+import { MainLayout } from "@/app/components/templates/MainLayout";
 
 type PageData = {
   id: string;
@@ -92,50 +93,43 @@ const Page = () => {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white">
-      <Sidebar
-        menuItems={pages}
-        onAdd={handleAdd}
-        onDelete={handleDelete}
-        onSelect={handleSelect}
-        selectedId={selectedId}
-      />
+    <MainLayout
+      sidebar={
+        <Sidebar
+          menuItems={pages}
+          onAdd={handleAdd}
+          onDelete={handleDelete}
+          onSelect={handleSelect}
+          selectedId={selectedId}
+        />
+      }
+    >
+      {selectedPage ? (
+        <>
+          {/* key はページごとに編集状態をリセットするため。兄弟で重ならないよう接頭辞を付ける */}
+          <PageTitle
+            key={`title-${selectedPage.id}`}
+            title={selectedPage.title}
+            onSave={(title) => {
+              handleUpdateTitle(selectedPage.id, title);
+            }}
+          />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <main className="mx-10 mt-7.5 flex min-h-0 flex-1 flex-col gap-5 rounded-2xl bg-background p-7.5">
-          {selectedPage ? (
-            <>
-              {/* key はページごとに編集状態をリセットするため。兄弟で重ならないよう接頭辞を付ける */}
-              <PageTitle
-                key={`title-${selectedPage.id}`}
-                title={selectedPage.title}
-                onSave={(title) => {
-                  handleUpdateTitle(selectedPage.id, title);
-                }}
-              />
-
-              <PageContent
-                key={`content-${selectedPage.id}`}
-                content={selectedPage.content}
-                onSave={(content) => {
-                  handleUpdateContent(selectedPage.id, content);
-                }}
-              />
-            </>
-          ) : (
-            <p className="m-auto text-text-light">
-              ページがありません。サイドバーの Edit から「New
-              page」で追加してください。
-            </p>
-          )}
-        </main>
-
-        <footer className="flex h-16 shrink-0 items-center justify-between px-10 text-caption">
-          <small className="text-caption">Copyright © 2021 Sample</small>
-          <span>運営会社</span>
-        </footer>
-      </div>
-    </div>
+          <PageContent
+            key={`content-${selectedPage.id}`}
+            content={selectedPage.content}
+            onSave={(content) => {
+              handleUpdateContent(selectedPage.id, content);
+            }}
+          />
+        </>
+      ) : (
+        <p className="m-auto text-text-light">
+          ページがありません。サイドバーの Edit から「New
+          page」で追加してください。
+        </p>
+      )}
+    </MainLayout>
   );
 };
 

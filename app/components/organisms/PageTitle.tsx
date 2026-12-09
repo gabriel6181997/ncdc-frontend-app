@@ -3,8 +3,10 @@
 import type { FocusEvent, KeyboardEvent } from "react";
 import { useState } from "react";
 
-import { EditButton } from "@/app/components/EditButton";
-import { IconButton } from "@/app/components/IconButton";
+import { ErrorMessage } from "@/app/components/atoms/ErrorMessage";
+import { TextInput } from "@/app/components/atoms/TextInput";
+import { CancelSaveButtons } from "@/app/components/molecules/CancelSaveButtons";
+import { EditButton } from "@/app/components/molecules/EditButton";
 import { validateTitle } from "@/app/lib/validation";
 
 const ERROR_ID = "page-title-error";
@@ -70,10 +72,9 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
         <>
           {/* エラー文はレイアウトを押し下げないよう、入力欄の下に重ねて表示する */}
           <div className="relative flex min-w-0 flex-1">
-            <input
-              type="text"
+            <TextInput
               aria-label="タイトル"
-              aria-invalid={isSaveDisabled}
+              isInvalid={isSaveDisabled}
               aria-describedby={isSaveDisabled ? ERROR_ID : undefined}
               value={draft}
               onChange={(e) => {
@@ -82,36 +83,21 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
               onFocus={handleFocus}
               onKeyDown={handleKeyDown}
               autoFocus
-              className={`${boxClassName} bg-white outline-none ${
-                isSaveDisabled ? "border-error" : "border-brand"
-              }`}
+              className={boxClassName}
             />
             {errorMessage && (
-              <p
+              <ErrorMessage
                 id={ERROR_ID}
-                role="alert"
-                className="absolute top-full left-0 mt-0.5 px-7.5 text-caption text-error"
-              >
-                {errorMessage}
-              </p>
+                message={errorMessage}
+                className="absolute top-full left-0 mt-0.5 px-7.5"
+              />
             )}
           </div>
-          <div className="flex shrink-0 gap-2.5">
-            <IconButton
-              icon="/icon/cancel.svg"
-              label="Cancel"
-              onClick={handleCancel}
-              size="small"
-              variant="normal"
-            />
-            <IconButton
-              disabled={isSaveDisabled}
-              icon="/icon/save.svg"
-              label="Save"
-              onClick={handleSave}
-              size="small"
-            />
-          </div>
+          <CancelSaveButtons
+            isSaveDisabled={isSaveDisabled}
+            onCancel={handleCancel}
+            onSave={handleSave}
+          />
         </>
       ) : (
         <>

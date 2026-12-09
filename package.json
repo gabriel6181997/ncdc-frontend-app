@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "run-p dev:*",
     "dev:next": "next dev -p 3001",
-    "dev:path": "pathpida --enableStatic --ignorePath .gitignore --output src/lib --watch",
-    "build": "pathpida --enableStatic --ignorePath .gitignore --output src/lib && next build",
+    "dev:path": "pathpida --enableStatic --ignorePath .gitignore --output app/lib --watch",
+    "build": "pathpida --enableStatic --ignorePath .gitignore --output app/lib && next build",
     "start": "next start -p 3001",
     "serve": "run-s build start",
     "lint": "eslint .",

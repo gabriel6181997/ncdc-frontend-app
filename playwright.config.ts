@@ -11,9 +11,9 @@ export const API_BASE_URL =
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   // バックエンドが起動しているかを最初に確かめる
-  globalSetup: "./e2e/global-setup.ts",
+  globalSetup: "./tests/e2e/global-setup.ts",
   // テスト同士が同じ DB を書き換えるため、並列には動かさない
   fullyParallel: false,
   workers: 1,

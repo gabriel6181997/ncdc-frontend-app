@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../playwright.config";
+import { API_BASE_URL } from "../../playwright.config";
 
 /**
  * E2E テストの前に、バックエンドが起動しているかを確かめる。

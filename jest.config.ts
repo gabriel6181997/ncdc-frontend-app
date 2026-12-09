@@ -12,8 +12,11 @@ const config: Config = {
   testEnvironment: "jsdom",
   // 各テストの前に読み込む（jest-dom のマッチャーなど）
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
-  // E2E テスト（Playwright）は Jest では動かさない
-  testPathIgnorePatterns: ["<rootDir>/node_modules/", "<rootDir>/e2e/"],
+  // tests/ の中の種類ごとのフォルダにある *.test.ts(x) だけを動かす
+  // （tests/e2e は Playwright で動かすため含めない）
+  testMatch: [
+    "<rootDir>/tests/{unit,hooks,components,integration}/**/*.test.{ts,tsx}",
+  ],
 };
 
 // next/jest が Next.js の設定を非同期で読み込めるよう、この形で export する

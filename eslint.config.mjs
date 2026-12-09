@@ -177,7 +177,7 @@ const eslintConfig = defineConfig([
       "jest.config.ts",
       "eslint.config.mjs",
       "playwright.config.ts",
-      "e2e/global-setup.ts",
+      "tests/e2e/global-setup.ts",
     ],
     rules: { "import/no-default-export": "off" },
   },

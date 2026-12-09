@@ -1,15 +1,22 @@
+import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import type { PageData } from "@/app/data/pages";
 import type { UpdateContentInput } from "@/app/lib/content";
-import { CONTENT_LIST_PATH, updateContent } from "@/app/lib/content";
+import {
+  CONTENT_LIST_PATH,
+  contentPath,
+  updateContent,
+} from "@/app/lib/content";
 
 /**
  * ページ更新 API（PUT /content/:id）を呼び出すフック。
- * 更新できたページは、一覧（GET /content）のキャッシュの同じ ID のページと入れ替える。
+ * 更新できたページは、一覧（GET /content）のキャッシュの同じ ID のページと入れ替え、
+ * そのページ（GET /content/:id）のキャッシュも更新後の内容にする。
  * 失敗したときは trigger が例外を投げるので、呼び出し側で受け取ること。
  */
 export const useUpdateContent = () => {
+  const { mutate } = useSWRConfig();
   return useSWRMutation<
     PageData,
     Error,
@@ -24,5 +31,10 @@ export const useUpdateContent = () => {
       });
     },
     revalidate: false,
+    onSuccess: (updatedPage) => {
+      void mutate(contentPath(updatedPage.id), updatedPage, {
+        revalidate: false,
+      });
+    },
   });
 };

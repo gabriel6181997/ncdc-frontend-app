@@ -1,5 +1,11 @@
 # 1. 立ち上げ方
 
+## 必要な環境
+
+- Node.js 26 以上・npm 11 以上（バックエンドの指定）
+- Yarn 1.22
+- ポート 3000（バックエンド）と 3001（フロントエンド）が空いていること
+
 ## バックエンド
 
 ```bash
@@ -23,6 +29,14 @@ yarn dev
 ```
 
 http://localhost:3001 を開きます。
+
+## テスト
+
+```bash
+yarn unit                         # ユニット・フック・コンポーネント・結合テスト（Jest）
+yarn playwright install chromium  # E2E テストの初回のみ
+yarn e2e                          # E2E テスト（バックエンドの起動が必要）
+```
 
 <br>
 

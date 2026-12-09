@@ -22,6 +22,17 @@ export const toPageData = (content: Content): PageData => {
   };
 };
 
+/** 1 件のコンテンツの API のパス（GET / PUT / DELETE /content/:id）。SWR のキーとしても使う */
+export const contentPath = (id: string) => {
+  return `${CONTENT_LIST_PATH}/${id}`;
+};
+
+/** コンテンツを 1 件取得し、ページの形に変換して返す */
+export const fetchContent = async (path: string): Promise<PageData> => {
+  const content = await fetchJson<Content>(path);
+  return toPageData(content);
+};
+
 /** コンテンツ一覧を取得し、ページの形に変換して返す */
 export const fetchContentList = async (path: string): Promise<PageData[]> => {
   const contents = await fetchJson<Content[]>(path);
@@ -58,11 +69,12 @@ export type UpdateContentInput = {
  * useSWRMutation のミューテーション関数として使うため、引数は { arg } で受け取る。
  */
 export const updateContent = async (
-  path: string,
+  // 一覧のパスが渡ってくるが、1 件のパスは ID から作るため使わない
+  _listPath: string,
   { arg }: { arg: UpdateContentInput },
 ): Promise<PageData> => {
   const { id, ...changes } = arg;
-  const content = await putJson<Content>(`${path}/${id}`, changes);
+  const content = await putJson<Content>(contentPath(id), changes);
   return toPageData(content);
 };
 
@@ -71,9 +83,10 @@ export const updateContent = async (
  * useSWRMutation のミューテーション関数として使うため、引数は { arg } で受け取る。
  */
 export const deleteContent = async (
-  path: string,
+  // 一覧のパスが渡ってくるが、1 件のパスは ID から作るため使わない
+  _listPath: string,
   { arg: id }: { arg: string },
 ): Promise<string> => {
-  await deleteRequest(`${path}/${id}`);
+  await deleteRequest(contentPath(id));
   return id;
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/app/components/atoms/Spinner";
 import { PageContent } from "@/app/components/organisms/PageContent";
 import { PageTitle } from "@/app/components/organisms/PageTitle";
 import { Sidebar } from "@/app/components/organisms/Sidebar";
@@ -9,11 +10,13 @@ import { usePages } from "@/app/hooks/usePages";
 
 const Page = () => {
   const {
+    error,
     handleAdd,
     handleDelete,
     handleSelect,
     handleUpdateContent,
     handleUpdateTitle,
+    isLoading,
     pages,
     selectedId,
     selectedPage,
@@ -37,6 +40,7 @@ const Page = () => {
       onOpenSidebar={handleOpenSidebar}
       sidebar={
         <Sidebar
+          isEditDisabled={isLoading || error !== undefined}
           menuItems={pages}
           onAdd={handleAdd}
           onDelete={handleDelete}
@@ -45,7 +49,13 @@ const Page = () => {
         />
       }
     >
-      {selectedPage ? (
+      {isLoading ? (
+        <Spinner className="m-auto" />
+      ) : error ? (
+        <p className="m-auto text-text-light" role="alert">
+          ページの取得に失敗しました。バックエンドが起動しているか確認してください。
+        </p>
+      ) : selectedPage ? (
         <>
           {/* key はページごとに編集状態をリセットするため。兄弟で重ならないよう接頭辞を付ける */}
           <PageTitle

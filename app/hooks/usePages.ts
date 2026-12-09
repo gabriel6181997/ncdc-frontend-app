@@ -1,30 +1,40 @@
 import { useState } from "react";
 
-import type { PageData } from "@/app/data/initialPages";
-import {
-  INITIAL_PAGES,
-  INITIAL_SELECTED_ID,
-  NEW_PAGE_TITLE,
-} from "@/app/data/initialPages";
+import type { PageData } from "@/app/data/pages";
+import { NEW_PAGE_TITLE } from "@/app/data/pages";
+import { useContentList } from "@/app/hooks/useContentList";
 
 /**
  * ページ一覧と選択中のページを管理するフック。
- * 追加・削除・選択と、選択中ページのタイトル・本文の更新を提供する。
+ * 一覧はコンテンツ一覧 API から取得し、追加・削除・選択と、選択中ページのタイトル・本文の更新を提供する。
+ * 追加・削除・更新は今のところ SWR のキャッシュだけを書き換える（API への反映は未実装）。
  */
 export const usePages = () => {
-  const [pages, setPages] = useState<PageData[]>(INITIAL_PAGES);
-  const [selectedId, setSelectedId] = useState<string | null>(
-    INITIAL_SELECTED_ID,
-  );
+  const { data: pages = [], error, isLoading, mutate } = useContentList();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const selectedPage = pages.find((page) => {
-    return page.id === selectedId;
-  });
+  // 未選択、または選択中のページが無くなったときは先頭のページを表示する
+  const selectedPage =
+    pages.find((page) => {
+      return page.id === selectedId;
+    }) ?? pages[0];
+
+  const updatePages = (updater: (prev: PageData[]) => PageData[]) => {
+    void mutate(
+      (prev) => {
+        return updater(prev ?? []);
+      },
+      { revalidate: false },
+    );
+  };
 
   const updateSelectedPage = (changes: Partial<Omit<PageData, "id">>) => {
-    setPages((prev) => {
+    if (!selectedPage) {
+      return;
+    }
+    updatePages((prev) => {
       return prev.map((page) => {
-        return page.id === selectedId ? { ...page, ...changes } : page;
+        return page.id === selectedPage.id ? { ...page, ...changes } : page;
       });
     });
   };
@@ -39,20 +49,18 @@ export const usePages = () => {
       title: NEW_PAGE_TITLE,
       content: "",
     };
-    setPages((prev) => {
+    updatePages((prev) => {
       return [...prev, newPage];
     });
     setSelectedId(newPage.id);
   };
 
   const handleDelete = (id: string) => {
-    const remainingPages = pages.filter((page) => {
-      return page.id !== id;
+    updatePages((prev) => {
+      return prev.filter((page) => {
+        return page.id !== id;
+      });
     });
-    setPages(remainingPages);
-    if (id === selectedId) {
-      setSelectedId(remainingPages[0]?.id ?? null);
-    }
   };
 
   const handleUpdateTitle = (title: string) => {
@@ -64,13 +72,15 @@ export const usePages = () => {
   };
 
   return {
+    error,
     handleAdd,
     handleDelete,
     handleSelect,
     handleUpdateContent,
     handleUpdateTitle,
+    isLoading,
     pages,
-    selectedId,
+    selectedId: selectedPage?.id ?? null,
     selectedPage,
   };
 };

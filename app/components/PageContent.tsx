@@ -5,6 +5,9 @@ import { useCallback, useRef, useState } from "react";
 
 import { EditButton } from "@/app/components/EditButton";
 import { IconButton } from "@/app/components/IconButton";
+import { validateContent } from "@/app/lib/validation";
+
+const ERROR_ID = "page-content-error";
 
 type PageContentProps = {
   content: string;
@@ -21,6 +24,9 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
   // 表示と編集を切り替えてもスクロール位置が飛ばないように引き継ぐ
   const scrollTopRef = useRef(0);
 
+  const errorMessage = validateContent(draft);
+  const isSaveDisabled = errorMessage !== null;
+
   const handleStartEdit = () => {
     setDraft(content);
     setIsEditing(true);
@@ -32,6 +38,9 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
   };
 
   const handleSave = () => {
+    if (isSaveDisabled) {
+      return;
+    }
     onSave(draft);
     setIsEditing(false);
   };
@@ -77,18 +86,34 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
     <div className="flex min-h-0 flex-1 items-start gap-5">
       {isEditing ? (
         <>
-          <textarea
-            ref={handleTextareaMount}
-            aria-label="本文"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-            }}
-            onKeyDown={handleKeyDown}
-            onScroll={handleScroll}
-            placeholder="本文を入力してください"
-            className={`${boxClassName} resize-none border-brand outline-none placeholder:text-button-normal`}
-          />
+          {/* エラー文はレイアウトを押し下げないよう、入力欄の下（カードの余白部分）に重ねて表示する */}
+          <div className="relative flex h-full min-w-0 flex-1">
+            <textarea
+              ref={handleTextareaMount}
+              aria-label="本文"
+              aria-invalid={isSaveDisabled}
+              aria-describedby={isSaveDisabled ? ERROR_ID : undefined}
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+              }}
+              onKeyDown={handleKeyDown}
+              onScroll={handleScroll}
+              placeholder="本文を入力してください"
+              className={`${boxClassName} resize-none outline-none placeholder:text-button-normal ${
+                isSaveDisabled ? "border-error" : "border-brand"
+              }`}
+            />
+            {errorMessage && (
+              <p
+                id={ERROR_ID}
+                role="alert"
+                className="absolute top-full left-0 mt-0.5 px-7.5 text-caption text-error"
+              >
+                {errorMessage}
+              </p>
+            )}
+          </div>
           <div className="flex shrink-0 gap-2.5">
             <IconButton
               icon="/icon/cancel.svg"
@@ -98,6 +123,7 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
               variant="normal"
             />
             <IconButton
+              disabled={isSaveDisabled}
               icon="/icon/save.svg"
               label="Save"
               onClick={handleSave}

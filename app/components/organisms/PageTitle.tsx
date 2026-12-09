@@ -1,0 +1,98 @@
+"use client";
+
+import type { FocusEvent } from "react";
+
+import { ErrorMessage } from "@/app/components/atoms/ErrorMessage";
+import { TextInput } from "@/app/components/atoms/TextInput";
+import { CancelSaveButtons } from "@/app/components/molecules/CancelSaveButtons";
+import { EditButton } from "@/app/components/molecules/EditButton";
+import { useEditableField } from "@/app/hooks/useEditableField";
+import { validateTitle } from "@/app/lib/validation";
+
+const ERROR_ID = "page-title-error";
+
+// 表示時と編集時で文字の位置がずれないよう、同じ高さ・余白・枠線幅にそろえる
+const BOX_CLASS_NAME =
+  "h-10 min-w-0 flex-1 rounded border px-7.5 text-title font-bold";
+
+const trim = (value: string) => {
+  return value.trim();
+};
+
+const moveCaretToEnd = (e: FocusEvent<HTMLInputElement>) => {
+  const end = e.currentTarget.value.length;
+  e.currentTarget.setSelectionRange(end, end);
+};
+
+type PageTitleProps = {
+  onSave: (title: string) => void;
+  title: string;
+};
+
+/**
+ * ページタイトルの表示と編集。
+ * 別のページに切り替えたときに編集状態をリセットするため、呼び出し側で key にページ ID を渡すこと。
+ */
+export const PageTitle = ({ onSave, title }: PageTitleProps) => {
+  const {
+    draft,
+    errorMessage,
+    handleCancel,
+    handleChange,
+    handleKeyDown,
+    handleSave,
+    handleStartEdit,
+    isEditing,
+    isInvalid,
+  } = useEditableField({
+    normalize: trim,
+    onSave,
+    submitKey: "enter",
+    validate: validateTitle,
+    value: title,
+  });
+
+  if (!isEditing) {
+    return (
+      <div className="flex items-center gap-5">
+        <h2
+          className={`${BOX_CLASS_NAME} truncate border-transparent leading-[38px]`}
+        >
+          {title}
+        </h2>
+        <EditButton onClick={handleStartEdit} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-5">
+      {/* エラー文はレイアウトを押し下げないよう、入力欄の下に重ねて表示する */}
+      <div className="relative flex min-w-0 flex-1">
+        <TextInput
+          aria-label="タイトル"
+          aria-describedby={isInvalid ? ERROR_ID : undefined}
+          isInvalid={isInvalid}
+          value={draft}
+          onChange={handleChange}
+          onFocus={moveCaretToEnd}
+          onKeyDown={handleKeyDown}
+          autoFocus
+          className={BOX_CLASS_NAME}
+        />
+        {errorMessage && (
+          <ErrorMessage
+            id={ERROR_ID}
+            message={errorMessage}
+            className="absolute top-full left-0 mt-0.5 px-7.5"
+          />
+        )}
+      </div>
+      <CancelSaveButtons
+        isSaveDisabled={isInvalid}
+        onCancel={handleCancel}
+        onSave={handleSave}
+      />
+    </div>
+  );
+};

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ErrorMessage } from "@/app/components/atoms/ErrorMessage";
 import { IconButton } from "@/app/components/atoms/IconButton";
 import { Logo } from "@/app/components/atoms/Logo";
 import { EditButton } from "@/app/components/molecules/EditButton";
@@ -13,6 +14,10 @@ type SidebarMenuItem = {
 };
 
 type SidebarProps = {
+  /** ページの追加に失敗したときに表示するメッセージ */
+  addErrorMessage?: string;
+  /** ページの追加中は true。New page を押せなくする */
+  isAdding?: boolean;
   /** 一覧の読み込み中など、編集を始めさせたくないときに true */
   isEditDisabled?: boolean;
   menuItems: SidebarMenuItem[];
@@ -23,6 +28,8 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({
+  addErrorMessage,
+  isAdding = false,
   isEditDisabled = false,
   menuItems,
   onAdd,
@@ -67,9 +74,18 @@ export const Sidebar = ({
         </ul>
       </nav>
 
+      {isEditing && addErrorMessage ? (
+        <ErrorMessage
+          id="sidebar-add-error"
+          message={addErrorMessage}
+          className="bg-background px-10 pt-2.5"
+        />
+      ) : null}
+
       {isEditing ? (
         <div className="flex h-16 shrink-0 items-center justify-between bg-background pr-2.5 pl-10">
           <IconButton
+            disabled={isAdding}
             icon="/icon/+.svg"
             label="New page"
             onClick={onAdd}

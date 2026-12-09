@@ -3,12 +3,28 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
 
 /**
- * API から JSON を取得する。2xx 以外はエラーにして、呼び出し側（SWR）の error に渡す。
+ * API を呼び出して JSON を受け取る。2xx 以外はエラーにして、呼び出し側（SWR）の error に渡す。
  */
-export const fetchJson = async <T>(path: string): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`);
+const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
+  const response = await fetch(`${API_BASE_URL}${path}`, init);
   if (!response.ok) {
-    throw new Error(`API の取得に失敗しました（${response.status} ${path}）`);
+    throw new Error(
+      `API の呼び出しに失敗しました（${response.status} ${path}）`,
+    );
   }
   return (await response.json()) as T;
+};
+
+/** GET で JSON を取得する */
+export const fetchJson = async <T>(path: string): Promise<T> => {
+  return await requestJson<T>(path);
+};
+
+/** POST で JSON を送り、レスポンスの JSON を受け取る */
+export const postJson = async <T>(path: string, body: unknown): Promise<T> => {
+  return await requestJson<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 };

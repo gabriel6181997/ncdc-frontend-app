@@ -206,9 +206,11 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // テストファイル
+  // テストファイル（Testing Library を使う Jest のテスト）
+  // E2E テスト（tests/e2e）は Playwright の書き方（page.getByRole など）を使うため対象外
   {
     files: ["**/__tests__/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)"],
+    ignores: ["tests/e2e/**"],
     ...testingLibrary.configs["flat/react"],
   },
 

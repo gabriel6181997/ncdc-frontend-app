@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ErrorMessage } from "@/app/components/atoms/ErrorMessage";
 import { IconButton } from "@/app/components/atoms/IconButton";
 import { Logo } from "@/app/components/atoms/Logo";
+import { ConfirmDialog } from "@/app/components/molecules/ConfirmDialog";
 import { EditButton } from "@/app/components/molecules/EditButton";
 import { MenuItem } from "@/app/components/molecules/MenuItem";
 
@@ -41,6 +42,10 @@ export const Sidebar = ({
   selectedId,
 }: SidebarProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  /** 削除の確認中のページ。null のときは確認ダイアログを出さない */
+  const [deleteTarget, setDeleteTarget] = useState<SidebarMenuItem | null>(
+    null,
+  );
 
   const handleStartEdit = () => {
     setIsEditing(true);
@@ -48,6 +53,17 @@ export const Sidebar = ({
 
   const handleFinishEdit = () => {
     setIsEditing(false);
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteTarget(null);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deleteTarget) {
+      onDelete(deleteTarget.id);
+    }
+    setDeleteTarget(null);
   };
 
   return (
@@ -67,7 +83,7 @@ export const Sidebar = ({
                 isEditing={isEditing}
                 isSelected={item.id === selectedId}
                 onDelete={() => {
-                  onDelete(item.id);
+                  setDeleteTarget(item);
                 }}
                 onSelect={() => {
                   onSelect(item.id);
@@ -105,6 +121,17 @@ export const Sidebar = ({
         <div className="flex h-16 shrink-0 items-center justify-end bg-background px-2.5">
           <EditButton disabled={isEditDisabled} onClick={handleStartEdit} />
         </div>
+      )}
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title="ページの削除"
+          message={`「${deleteTarget.title}」を削除しますか？削除したページは元に戻せません。`}
+          confirmIcon="/icon/delete.svg"
+          confirmLabel="Delete"
+          onCancel={handleCancelDelete}
+          onConfirm={handleConfirmDelete}
+        />
       )}
     </aside>
   );

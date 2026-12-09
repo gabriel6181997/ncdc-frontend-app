@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "run-p dev:*",
-    "dev:next": "next dev",
-    "dev:path": "pathpida --enableStatic --ignorePath .gitignore --output src/lib --watch",
-    "build": "pathpida --enableStatic --ignorePath .gitignore --output src/lib && next build",
-    "start": "next start",
+    "dev:next": "next dev -p 3001",
+    "dev:path": "pathpida --enableStatic --ignorePath .gitignore --output app/lib --watch",
+    "build": "pathpida --enableStatic --ignorePath .gitignore --output app/lib && next build",
+    "start": "next start -p 3001",
     "serve": "run-s build start",
     "lint": "eslint .",
     "prettier": "prettier --check .",
@@ -23,7 +23,8 @@
   "dependencies": {
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "swr": "^2.5.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

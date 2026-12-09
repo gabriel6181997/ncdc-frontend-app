@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 
-import { EditButton } from "@/app/components/EditButton";
+import { PageContent } from "@/app/components/PageContent";
 import { PageTitle } from "@/app/components/PageTitle";
 import { Sidebar } from "@/app/components/Sidebar";
 
 type PageData = {
   id: string;
   title: string;
-  paragraphs: string[];
+  /** 本文。段落の間は空行（\n\n）で区切る */
+  content: string;
 };
 
 const SAMPLE_PARAGRAPH =
@@ -32,9 +33,9 @@ const INITIAL_PAGES: PageData[] = INITIAL_TITLES.map((title, i) => {
   return {
     id: String(i + 1),
     title,
-    paragraphs: Array.from({ length: 6 }, () => {
+    content: Array.from({ length: 6 }, () => {
       return SAMPLE_PARAGRAPH;
-    }),
+    }).join("\n\n"),
   };
 });
 
@@ -56,7 +57,7 @@ const Page = () => {
     const newPage: PageData = {
       id: crypto.randomUUID(),
       title: NEW_PAGE_TITLE,
-      paragraphs: [],
+      content: "",
     };
     setPages((prev) => {
       return [...prev, newPage];
@@ -82,6 +83,14 @@ const Page = () => {
     });
   };
 
+  const handleUpdateContent = (id: string, content: string) => {
+    setPages((prev) => {
+      return prev.map((page) => {
+        return page.id === id ? { ...page, content } : page;
+      });
+    });
+  };
+
   return (
     <div className="flex h-screen overflow-hidden bg-white">
       <Sidebar
@@ -96,22 +105,22 @@ const Page = () => {
         <main className="mx-10 mt-7.5 flex min-h-0 flex-1 flex-col gap-5 rounded-2xl bg-background p-7.5">
           {selectedPage ? (
             <>
+              {/* key はページごとに編集状態をリセットするため。兄弟で重ならないよう接頭辞を付ける */}
               <PageTitle
-                key={selectedPage.id}
+                key={`title-${selectedPage.id}`}
                 title={selectedPage.title}
                 onSave={(title) => {
                   handleUpdateTitle(selectedPage.id, title);
                 }}
               />
 
-              <div className="flex min-h-0 flex-1 items-start gap-5">
-                <article className="h-full flex-1 space-y-6 overflow-y-auto rounded-lg bg-white p-7.5 text-body">
-                  {selectedPage.paragraphs.map((paragraph, i) => {
-                    return <p key={i}>{paragraph}</p>;
-                  })}
-                </article>
-                <EditButton />
-              </div>
+              <PageContent
+                key={`content-${selectedPage.id}`}
+                content={selectedPage.content}
+                onSave={(content) => {
+                  handleUpdateContent(selectedPage.id, content);
+                }}
+              />
             </>
           ) : (
             <p className="m-auto text-text-light">

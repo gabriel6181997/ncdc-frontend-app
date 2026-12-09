@@ -10,7 +10,6 @@ import { usePages } from "@/app/hooks/usePages";
 
 const Page = () => {
   const {
-    createError,
     error,
     handleAdd,
     handleDelete,
@@ -18,10 +17,12 @@ const Page = () => {
     handleUpdateContent,
     handleUpdateTitle,
     isCreating,
+    isDeleting,
     isLoading,
     pages,
     selectedId,
     selectedPage,
+    sidebarErrorMessage,
   } = usePages();
   const {
     handleClose: handleCloseSidebar,
@@ -42,10 +43,9 @@ const Page = () => {
       onOpenSidebar={handleOpenSidebar}
       sidebar={
         <Sidebar
-          addErrorMessage={
-            createError ? "ページの追加に失敗しました。" : undefined
-          }
+          errorMessage={sidebarErrorMessage ?? undefined}
           isAdding={isCreating}
+          isDeleting={isDeleting}
           isEditDisabled={isLoading || error !== undefined}
           menuItems={pages}
           onAdd={handleAdd}

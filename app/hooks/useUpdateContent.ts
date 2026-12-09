@@ -17,7 +17,7 @@ export const useUpdateContent = () => {
     UpdateContentInput,
     PageData[]
   >(CONTENT_LIST_PATH, updateContent, {
-    // 再取得すると、まだ API に反映していない削除が消えるため、キャッシュを入れ替えるだけにする
+    // 一覧を取り直す通信を省くため、更新したページをキャッシュで入れ替えるだけにする
     populateCache: (updatedPage, currentPages = []) => {
       return currentPages.map((page) => {
         return page.id === updatedPage.id ? updatedPage : page;

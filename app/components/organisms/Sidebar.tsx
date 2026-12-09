@@ -14,10 +14,12 @@ type SidebarMenuItem = {
 };
 
 type SidebarProps = {
-  /** ページの追加に失敗したときに表示するメッセージ */
-  addErrorMessage?: string;
+  /** ページの追加・削除に失敗したときに表示するメッセージ（編集中だけ表示する） */
+  errorMessage?: string;
   /** ページの追加中は true。New page を押せなくする */
   isAdding?: boolean;
+  /** ページの削除中は true。ゴミ箱ボタンを押せなくする */
+  isDeleting?: boolean;
   /** 一覧の読み込み中など、編集を始めさせたくないときに true */
   isEditDisabled?: boolean;
   menuItems: SidebarMenuItem[];
@@ -28,8 +30,9 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({
-  addErrorMessage,
+  errorMessage,
   isAdding = false,
+  isDeleting = false,
   isEditDisabled = false,
   menuItems,
   onAdd,
@@ -60,6 +63,7 @@ export const Sidebar = ({
               <MenuItem
                 key={item.id}
                 title={item.title}
+                isDeleteDisabled={isDeleting}
                 isEditing={isEditing}
                 isSelected={item.id === selectedId}
                 onDelete={() => {
@@ -74,10 +78,10 @@ export const Sidebar = ({
         </ul>
       </nav>
 
-      {isEditing && addErrorMessage ? (
+      {isEditing && errorMessage ? (
         <ErrorMessage
-          id="sidebar-add-error"
-          message={addErrorMessage}
+          id="sidebar-error"
+          message={errorMessage}
           className="bg-background px-10 pt-2.5"
         />
       ) : null}

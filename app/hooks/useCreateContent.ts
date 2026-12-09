@@ -16,12 +16,12 @@ export const useCreateContent = () => {
     CreateContentInput,
     PageData[]
   >(CONTENT_LIST_PATH, createContent, {
-    // 再取得すると、まだ API に反映していない編集・削除が消えるため、キャッシュに足すだけにする
+    // 一覧を取り直す通信を省くため、作成したページをキャッシュに足すだけにする
     populateCache: (createdPage, currentPages = []) => {
       return [...currentPages, createdPage];
     },
     revalidate: false,
-    // 失敗しても例外にせず、error で画面に伝える
+    // 失敗しても例外にせず、trigger の戻り値（undefined）で呼び出し側に伝える
     throwOnError: false,
   });
 };

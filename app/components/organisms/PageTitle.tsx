@@ -29,7 +29,7 @@ const moveCaretToEnd = (e: FocusEvent<HTMLInputElement>) => {
 };
 
 type PageTitleProps = {
-  onSave: (title: string) => void;
+  onSave: (title: string) => Promise<void>;
   title: string;
 };
 
@@ -48,6 +48,7 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
     handleStartEdit,
     isEditing,
     isInvalid,
+    isSaving,
   } = useEditableField({
     normalize: trim,
     onSave,
@@ -75,7 +76,7 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
       <div className="relative flex min-w-0 flex-1 max-lg:w-full max-lg:flex-col">
         <TextInput
           aria-label="タイトル"
-          aria-describedby={isInvalid ? ERROR_ID : undefined}
+          aria-describedby={errorMessage ? ERROR_ID : undefined}
           isInvalid={isInvalid}
           value={draft}
           onChange={handleChange}
@@ -93,9 +94,11 @@ export const PageTitle = ({ onSave, title }: PageTitleProps) => {
         )}
       </div>
       <CancelSaveButtons
-        isSaveDisabled={isInvalid}
+        isSaveDisabled={isInvalid || isSaving}
         onCancel={handleCancel}
-        onSave={handleSave}
+        onSave={() => {
+          void handleSave();
+        }}
       />
     </div>
   );

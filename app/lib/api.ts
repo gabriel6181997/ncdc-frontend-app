@@ -20,11 +20,25 @@ export const fetchJson = async <T>(path: string): Promise<T> => {
   return await requestJson<T>(path);
 };
 
-/** POST で JSON を送り、レスポンスの JSON を受け取る */
-export const postJson = async <T>(path: string, body: unknown): Promise<T> => {
+/** JSON を送り、レスポンスの JSON を受け取る */
+const sendJson = async <T>(
+  method: "POST" | "PUT",
+  path: string,
+  body: unknown,
+): Promise<T> => {
   return await requestJson<T>(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+};
+
+/** POST で JSON を送り、レスポンスの JSON を受け取る */
+export const postJson = async <T>(path: string, body: unknown): Promise<T> => {
+  return await sendJson<T>("POST", path, body);
+};
+
+/** PUT で JSON を送り、レスポンスの JSON を受け取る */
+export const putJson = async <T>(path: string, body: unknown): Promise<T> => {
+  return await sendJson<T>("PUT", path, body);
 };

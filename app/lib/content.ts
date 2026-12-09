@@ -1,5 +1,5 @@
 import type { PageData } from "@/app/data/pages";
-import { fetchJson, postJson } from "@/app/lib/api";
+import { fetchJson, postJson, putJson } from "@/app/lib/api";
 
 /** バックエンドの Content エンティティ（GET /content のレスポンス要素） */
 export type Content = {
@@ -43,5 +43,25 @@ export const createContent = async (
   { arg }: { arg: CreateContentInput },
 ): Promise<PageData> => {
   const content = await postJson<Content>(path, arg);
+  return toPageData(content);
+};
+
+/** ページ更新 API（PUT /content/:id）に送る内容。id は送らず、パスに使う */
+export type UpdateContentInput = {
+  id: string;
+  title?: string;
+  body?: string;
+};
+
+/**
+ * コンテンツを更新し、更新後のコンテンツをページの形に変換して返す。
+ * useSWRMutation のミューテーション関数として使うため、引数は { arg } で受け取る。
+ */
+export const updateContent = async (
+  path: string,
+  { arg }: { arg: UpdateContentInput },
+): Promise<PageData> => {
+  const { id, ...changes } = arg;
+  const content = await putJson<Content>(`${path}/${id}`, changes);
   return toPageData(content);
 };

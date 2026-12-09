@@ -20,7 +20,7 @@ const ROW_CLASS_NAME =
 
 type PageContentProps = {
   content: string;
-  onSave: (content: string) => void;
+  onSave: (content: string) => Promise<void>;
 };
 
 /**
@@ -38,6 +38,7 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
     handleStartEdit,
     isEditing,
     isInvalid,
+    isSaving,
   } = useEditableField({
     onSave,
     submitKey: "modEnter",
@@ -69,7 +70,7 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
         <TextArea
           ref={focusAndRestoreScroll}
           aria-label="本文"
-          aria-describedby={isInvalid ? ERROR_ID : undefined}
+          aria-describedby={errorMessage ? ERROR_ID : undefined}
           isInvalid={isInvalid}
           value={draft}
           onChange={handleChange}
@@ -87,9 +88,11 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
         )}
       </div>
       <CancelSaveButtons
-        isSaveDisabled={isInvalid}
+        isSaveDisabled={isInvalid || isSaving}
         onCancel={handleCancel}
-        onSave={handleSave}
+        onSave={() => {
+          void handleSave();
+        }}
       />
     </div>
   );

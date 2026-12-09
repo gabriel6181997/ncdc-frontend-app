@@ -3,15 +3,21 @@ import { useState } from "react";
 import type { PageData } from "@/app/data/pages";
 import { NEW_PAGE_TITLE } from "@/app/data/pages";
 import { useContentList } from "@/app/hooks/useContentList";
+import { useCreateContent } from "@/app/hooks/useCreateContent";
 
 /**
  * ページ一覧と選択中のページを管理するフック。
- * 一覧はコンテンツ一覧 API から取得し、追加・削除・選択と、選択中ページのタイトル・本文の更新を提供する。
- * 追加・削除・更新は今のところ SWR のキャッシュだけを書き換える（API への反映は未実装）。
+ * 一覧はコンテンツ一覧 API から取得し、追加はページ作成 API で行う。
+ * 削除・更新は今のところ SWR のキャッシュだけを書き換える（API への反映は未実装）。
  */
 export const usePages = () => {
   const { data: pages = [], error, isLoading, mutate } = useContentList();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const {
+    error: createError,
+    isMutating: isCreating,
+    trigger: createPage,
+  } = useCreateContent();
 
   // 未選択、または選択中のページが無くなったときは先頭のページを表示する
   const selectedPage =
@@ -43,16 +49,12 @@ export const usePages = () => {
     setSelectedId(id);
   };
 
-  const handleAdd = () => {
-    const newPage: PageData = {
-      id: crypto.randomUUID(),
-      title: NEW_PAGE_TITLE,
-      content: "",
-    };
-    updatePages((prev) => {
-      return [...prev, newPage];
-    });
-    setSelectedId(newPage.id);
+  const handleAdd = async () => {
+    const createdPage = await createPage({ title: NEW_PAGE_TITLE, body: "" });
+    // 失敗したときは undefined になり、createError で画面に伝える
+    if (createdPage) {
+      setSelectedId(createdPage.id);
+    }
   };
 
   const handleDelete = (id: string) => {
@@ -72,12 +74,14 @@ export const usePages = () => {
   };
 
   return {
+    createError,
     error,
     handleAdd,
     handleDelete,
     handleSelect,
     handleUpdateContent,
     handleUpdateTitle,
+    isCreating,
     isLoading,
     pages,
     selectedId: selectedPage?.id ?? null,

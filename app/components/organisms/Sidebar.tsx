@@ -13,6 +13,8 @@ type SidebarMenuItem = {
 };
 
 type SidebarProps = {
+  /** 一覧の読み込み中など、編集を始めさせたくないときに true */
+  isEditDisabled?: boolean;
   menuItems: SidebarMenuItem[];
   onAdd: () => void;
   onDelete: (id: string) => void;
@@ -21,6 +23,7 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({
+  isEditDisabled = false,
   menuItems,
   onAdd,
   onDelete,
@@ -80,7 +83,7 @@ export const Sidebar = ({
         </div>
       ) : (
         <div className="flex h-16 shrink-0 items-center justify-end bg-background px-2.5">
-          <EditButton onClick={handleStartEdit} />
+          <EditButton disabled={isEditDisabled} onClick={handleStartEdit} />
         </div>
       )}
     </aside>

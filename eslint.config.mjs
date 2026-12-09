@@ -103,6 +103,69 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // Atomic Design の読み込みの向き（上の階層 → 下の階層だけ）をチェックする
+  // pages（app/page.tsx）→ templates → organisms → molecules → atoms
+  {
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          basePath: import.meta.dirname,
+          zones: [
+            {
+              target: "./app/components/atoms",
+              from: [
+                "./app/components/molecules",
+                "./app/components/organisms",
+                "./app/components/templates",
+              ],
+              message:
+                "atoms から上の階層（molecules / organisms / templates）は読み込めません。",
+            },
+            {
+              target: "./app/components/molecules",
+              from: [
+                "./app/components/organisms",
+                "./app/components/templates",
+              ],
+              message:
+                "molecules から上の階層（organisms / templates）は読み込めません。",
+            },
+            {
+              target: "./app/components/organisms",
+              from: ["./app/components/templates"],
+              message: "organisms から templates は読み込めません。",
+            },
+            {
+              target: "./app/components",
+              from: "./app/page.tsx",
+              message:
+                "コンポーネントからページ（app/page.tsx）は読み込めません。",
+            },
+            // 状態や業務的な処理を持たない階層から、フックと仮データを読み込ませない
+            {
+              target: [
+                "./app/components/atoms",
+                "./app/components/molecules",
+                "./app/components/templates",
+              ],
+              from: ["./app/hooks", "./app/data"],
+              message:
+                "atoms / molecules / templates は状態や業務的な処理を持たないため、app/hooks・app/data は読み込めません。organisms か page.tsx で使ってください。",
+            },
+            // フック・データ・ユーティリティは UI に依存させない
+            {
+              target: ["./app/hooks", "./app/data", "./app/lib"],
+              from: "./app/components",
+              message:
+                "app/hooks・app/data・app/lib からコンポーネントは読み込めません。",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // default export が必要なファイル
   {
     files: [

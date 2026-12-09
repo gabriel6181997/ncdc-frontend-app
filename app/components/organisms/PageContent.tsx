@@ -12,7 +12,11 @@ const ERROR_ID = "page-content-error";
 
 // 表示時と編集時で文字の位置・折り返しが変わらないよう、同じ余白・枠線幅・行の高さにそろえる
 const BOX_CLASS_NAME =
-  "h-full min-w-0 flex-1 overflow-y-auto rounded-lg border bg-white p-7.5 text-body whitespace-pre-wrap break-words";
+  "h-full min-w-0 flex-1 overflow-y-auto rounded-lg border bg-white p-7.5 text-body whitespace-pre-wrap break-words max-lg:h-auto max-lg:min-h-0 max-lg:w-full max-lg:p-5";
+
+// 1024px 未満では Edit / Cancel / Save ボタンを入力欄の下（右寄せ）に移す
+const ROW_CLASS_NAME =
+  "flex min-h-0 flex-1 items-start gap-5 max-lg:flex-col max-lg:items-end max-lg:gap-2.5";
 
 type PageContentProps = {
   content: string;
@@ -45,7 +49,7 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
 
   if (!isEditing) {
     return (
-      <div className="flex min-h-0 flex-1 items-start gap-5">
+      <div className={ROW_CLASS_NAME}>
         <article
           ref={restoreScroll}
           onScroll={handleScroll}
@@ -59,9 +63,9 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 items-start gap-5">
-      {/* エラー文はレイアウトを押し下げないよう、入力欄の下（カードの余白部分）に重ねて表示する */}
-      <div className="relative flex h-full min-w-0 flex-1">
+    <div className={ROW_CLASS_NAME}>
+      {/* エラー文は PC ではレイアウトを押し下げないよう入力欄の下（カードの余白部分）に重ね、1024px 未満では入力欄の下に流し込む */}
+      <div className="relative flex h-full min-w-0 flex-1 max-lg:h-auto max-lg:min-h-0 max-lg:w-full max-lg:flex-col">
         <TextArea
           ref={focusAndRestoreScroll}
           aria-label="本文"
@@ -78,7 +82,7 @@ export const PageContent = ({ content, onSave }: PageContentProps) => {
           <ErrorMessage
             id={ERROR_ID}
             message={errorMessage}
-            className="absolute top-full left-0 mt-0.5 px-7.5"
+            className="mt-0.5 px-7.5 lg:absolute lg:top-full lg:left-0 max-lg:px-5"
           />
         )}
       </div>

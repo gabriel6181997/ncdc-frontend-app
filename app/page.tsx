@@ -4,6 +4,7 @@ import { PageContent } from "@/app/components/organisms/PageContent";
 import { PageTitle } from "@/app/components/organisms/PageTitle";
 import { Sidebar } from "@/app/components/organisms/Sidebar";
 import { MainLayout } from "@/app/components/templates/MainLayout";
+import { useDisclosure } from "@/app/hooks/useDisclosure";
 import { usePages } from "@/app/hooks/usePages";
 
 const Page = () => {
@@ -17,15 +18,29 @@ const Page = () => {
     selectedId,
     selectedPage,
   } = usePages();
+  const {
+    handleClose: handleCloseSidebar,
+    handleOpen: handleOpenSidebar,
+    isOpen: isSidebarOpen,
+  } = useDisclosure();
+
+  // 1024px 未満でメニューを選んだら、ドロワーを閉じて本文を見せる
+  const handleSelectPage = (id: string) => {
+    handleSelect(id);
+    handleCloseSidebar();
+  };
 
   return (
     <MainLayout
+      isSidebarOpen={isSidebarOpen}
+      onCloseSidebar={handleCloseSidebar}
+      onOpenSidebar={handleOpenSidebar}
       sidebar={
         <Sidebar
           menuItems={pages}
           onAdd={handleAdd}
           onDelete={handleDelete}
-          onSelect={handleSelect}
+          onSelect={handleSelectPage}
           selectedId={selectedId}
         />
       }

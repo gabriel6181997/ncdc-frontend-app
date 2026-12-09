@@ -1,6 +1,8 @@
 import { Icon } from "@/app/components/atoms/Icon";
 
 type MenuItemProps = {
+  /** 削除の処理中など、ゴミ箱ボタンを押させたくないときに true */
+  isDeleteDisabled?: boolean;
   isEditing: boolean;
   isSelected: boolean;
   onDelete: () => void;
@@ -10,6 +12,7 @@ type MenuItemProps = {
 
 /** サイドバーのメニュー 1 行分。編集中はゴミ箱ボタンを表示する */
 export const MenuItem = ({
+  isDeleteDisabled = false,
   isEditing,
   isSelected,
   onDelete,
@@ -36,6 +39,7 @@ export const MenuItem = ({
         <button
           type="button"
           aria-label={`「${title}」を削除`}
+          disabled={isDeleteDisabled}
           onClick={onDelete}
           className="mr-2.5 shrink-0 rounded text-icon-button enabled:hover:bg-icon-button-hover enabled:active:bg-icon-button-pressed disabled:cursor-not-allowed disabled:opacity-25"
         >

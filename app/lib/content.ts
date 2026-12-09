@@ -1,5 +1,5 @@
 import type { PageData } from "@/app/data/pages";
-import { fetchJson, postJson, putJson } from "@/app/lib/api";
+import { deleteRequest, fetchJson, postJson, putJson } from "@/app/lib/api";
 
 /** バックエンドの Content エンティティ（GET /content のレスポンス要素） */
 export type Content = {
@@ -64,4 +64,16 @@ export const updateContent = async (
   const { id, ...changes } = arg;
   const content = await putJson<Content>(`${path}/${id}`, changes);
   return toPageData(content);
+};
+
+/**
+ * コンテンツを削除し、削除したページの ID を返す。
+ * useSWRMutation のミューテーション関数として使うため、引数は { arg } で受け取る。
+ */
+export const deleteContent = async (
+  path: string,
+  { arg: id }: { arg: string },
+): Promise<string> => {
+  await deleteRequest(`${path}/${id}`);
+  return id;
 };
